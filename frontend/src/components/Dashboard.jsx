@@ -18,16 +18,16 @@ const Dashboard = ({ isUploadOpen, setIsUploadOpen, searchQuery }) => {
   const [error, setError] = useState(null);
   const [isRewriteOpen, setIsRewriteOpen] = useState(false);
 
-  // Fetch documents list from Django REST backend on load
-  const fetchDashboardData = async () => {
-    setIsLoading(true);
+  const fetchDashboardData = async (showLoader = true) => {
+    if (showLoader) setIsLoading(true);
     setError(null);
     try {
       const docsData = await getDocuments();
       setDocuments(docsData);
-      if (docsData && docsData.length > 0) {
-        setCurrentDocument(docsData[0]);
-      }
+      setCurrentDocument((selected) => {
+        if (!docsData?.length) return null;
+        return docsData.find((doc) => doc.id === selected?.id) || docsData[0];
+      });
       setIsLoading(false);
     } catch (err) {
       console.warn("Backend unavailable or empty, defaulting to interactive mock data:", err);
@@ -40,27 +40,34 @@ const Dashboard = ({ isUploadOpen, setIsUploadOpen, searchQuery }) => {
 
   useEffect(() => {
     fetchDashboardData();
+    const refreshInterval = window.setInterval(() => fetchDashboardData(false), 15000);
+    return () => window.clearInterval(refreshInterval);
   }, []);
 
   // Handle PDF file upload submission
   const handleUploadDocument = async (file, title, onProgress) => {
-    try {
-      const newDoc = await uploadDocument(file, title, onProgress);
-      setDocuments((prev) => [newDoc, ...prev]);
-      setCurrentDocument(newDoc);
-      setError(null);
-      return newDoc;
-    } catch (err) {
-      throw err;
-    }
+    const newDoc = await uploadDocument(file, title, onProgress);
+    setCurrentDocument(newDoc);
+    await fetchDashboardData(false);
+    setError(null);
+    return newDoc;
   };
 
-  // Compute aggregated stats
+  const completedDocuments = documents.filter((doc) => doc.progress_percentage === undefined || doc.progress_percentage >= 100);
+  const getComplianceScore = (doc) => {
+    const explicitScore = Number(doc.compliance_score);
+    if (Number.isFinite(explicitScore) && explicitScore > 0) return Math.min(100, Math.max(0, explicitScore));
+    return Math.min(100, Math.max(0, 100 - (Number(doc.risk_score) || 0) * 10));
+  };
+
+  // All top-line values come from the current API response, including legacy rows.
   const computedStats = {
-    pages_count: currentDocument?.pages_count ?? 47,
-    precedents_count: currentDocument?.relevant_cases?.length ?? 12,
-    identified_risks_count: currentDocument?.risk_score > 5 ? 8 : 5,
-    ai_confidence: currentDocument?.ai_confidence ?? 92,
+    total_documents: completedDocuments.length,
+    total_pages: completedDocuments.reduce((total, doc) => total + (Number(doc.pages_count) || 0), 0),
+    high_risk_contracts: completedDocuments.filter((doc) => ['HIGH', 'CRITICAL'].includes(String(doc.risk_zone).toUpperCase())).length,
+    average_compliance: completedDocuments.length
+      ? completedDocuments.reduce((total, doc) => total + getComplianceScore(doc), 0) / completedDocuments.length
+      : 0,
   };
 
   if (isLoading) {
@@ -106,7 +113,7 @@ const Dashboard = ({ isUploadOpen, setIsUploadOpen, searchQuery }) => {
         {/* Right Column (2/3 width on desktop) */}
         <div className="space-y-6 lg:col-span-2 flex flex-col justify-between">
           {/* 1. AI Risk Trend Chart */}
-          <AIRiskTrendChart />
+          <AIRiskTrendChart documents={completedDocuments} getComplianceScore={getComplianceScore} />
 
           {/* 2. Relevant Cases Table */}
           <RelevantCasesTable

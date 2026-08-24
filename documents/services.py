@@ -145,8 +145,10 @@ def analyze_legal_document_with_gemini(document_text: str, filename: str) -> dic
     Respond STRICTLY with valid JSON following this exact structure:
     {
         "risk_score": float (0.0 to 10.0),
+        "compliance_score": float (0.0 to 100.0),
         "risk_zone": string ("LOW", "MEDIUM", "HIGH", or "CRITICAL"),
         "clause_type": string (e.g., "License / IP", "Confidentiality", "Indemnification"),
+        "risk_tags": [string],
         "impact": string (detailed explanation of potential legal exposure),
         "recommendation": string (actionable advice or suggested clause rewrite),
         "ai_confidence": float (0.0 to 100.0, e.g. 92.0),
@@ -205,8 +207,10 @@ def analyze_legal_document_with_gemini(document_text: str, filename: str) -> dic
 
         return {
             "risk_score": 2.5,
+            "compliance_score": 75.0,
             "risk_zone": "MEDIUM",
             "clause_type": "License / IP",
+            "risk_tags": ["Review liability exposure"],
             "impact": "May affect exclusivity rights under standard commercial terms.",
             "recommendation": "Clarify the term 'limited license' or replace with 'non-exclusive use right'.",
             "ai_confidence": 90.0,

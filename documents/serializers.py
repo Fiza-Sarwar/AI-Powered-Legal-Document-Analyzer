@@ -68,6 +68,8 @@ class DocumentSerializer(serializers.ModelSerializer):
             'analyzed_date',
             'pages_count',
             'risk_score',
+            'compliance_score',
+            'risk_tags',
             'risk_zone',
             'risk_zone_display',
             'clause_type',

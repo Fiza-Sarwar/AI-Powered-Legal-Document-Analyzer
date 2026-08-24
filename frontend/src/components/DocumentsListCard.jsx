@@ -2,24 +2,18 @@ import React from 'react';
 import { MoreHorizontal, FileText, Eye, Download, ChevronDown } from 'lucide-react';
 
 const DocumentsListCard = ({ documents, onSelectDocument, activeDocId, searchQuery }) => {
-  const sampleDocs = [
-    { id: 1, title: 'NDA_v3.2_Draft.pdf', type: 'PDF', size: '1.1 MB', file: '#' },
-    { id: 2, title: 'SupplierContract.docx', type: 'DOC', size: '0.63 MB', file: '#' },
-    { id: 3, title: 'NDA_v4.1_Final.pdf', type: 'PDF', size: '1.4 MB', file: '#' },
-  ];
+  const rawDocList = documents || [];
 
-  const rawDocList = documents && documents.length > 0 ? documents : sampleDocs;
-
-  const filteredDocs = React.useMemo(() => {
-    if (!searchQuery || !searchQuery.trim()) return rawDocList;
-    const q = searchQuery.toLowerCase().trim();
-    return rawDocList.filter(
+  const query = searchQuery?.toLowerCase().trim();
+  const filteredDocs = query
+    ? rawDocList.filter(
       (doc) =>
-        doc.title?.toLowerCase().includes(q) ||
-        doc.clause_type?.toLowerCase().includes(q) ||
-        doc.risk_zone?.toLowerCase().includes(q)
-    );
-  }, [rawDocList, searchQuery]);
+        doc.title?.toLowerCase().includes(query) ||
+        doc.clause_type?.toLowerCase().includes(query) ||
+        doc.risk_zone?.toLowerCase().includes(query) ||
+        doc.risk_tags?.some((tag) => String(tag).toLowerCase().includes(query))
+    )
+    : rawDocList;
 
   return (
     <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs hover:shadow-md transition-all duration-200 flex flex-col justify-between">
@@ -44,6 +38,9 @@ const DocumentsListCard = ({ documents, onSelectDocument, activeDocId, searchQue
               const isSelected = activeDocId === doc.id;
               const fileSize = doc.file_size || doc.size || '1.2 MB';
               const fileType = doc.title?.endsWith('.docx') ? 'DOC' : 'PDF';
+              const riskTags = Array.isArray(doc.risk_tags) && doc.risk_tags.length
+                ? doc.risk_tags
+                : [doc.clause_type || 'No risks identified'];
 
               return (
                 <div
@@ -68,11 +65,21 @@ const DocumentsListCard = ({ documents, onSelectDocument, activeDocId, searchQue
                       <p className="text-[11px] text-slate-400 font-medium">
                         {fileType} - {fileSize}
                       </p>
+                      <div className="flex flex-wrap gap-1 mt-1">
+                        {riskTags.slice(0, 2).map((tag) => (
+                          <span key={tag} className="text-[10px] font-medium text-rose-600 bg-rose-50 px-1.5 py-0.5 rounded">
+                            {tag}
+                          </span>
+                        ))}
+                      </div>
                     </div>
                   </div>
 
                   {/* Actions */}
                   <div className="flex items-center gap-1 shrink-0 pl-2">
+                    <span className="text-[11px] font-bold text-emerald-600" title="AI confidence">
+                      {Number(doc.ai_confidence || 0).toFixed(0)}%
+                    </span>
                     <button
                       onClick={(e) => {
                         e.stopPropagation();

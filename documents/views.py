@@ -115,8 +115,14 @@ class DocumentUploadView(APIView):
             risk_zone = normalize_risk_zone(raw_risk_zone, raw_risk_score)
 
             document.risk_score = raw_risk_score
+            document.compliance_score = max(
+                0.0,
+                min(100.0, safe_float(ai_results.get('compliance_score'), 100.0 - (raw_risk_score * 10)))
+            )
             document.risk_zone = risk_zone
             document.clause_type = str(ai_results.get('clause_type', 'General Contract'))
+            raw_risk_tags = ai_results.get('risk_tags', [])
+            document.risk_tags = raw_risk_tags if isinstance(raw_risk_tags, list) else [str(raw_risk_tags)]
             document.impact = str(ai_results.get('impact', ''))
             document.recommendation = str(ai_results.get('recommendation', ''))
             document.ai_confidence = safe_float(ai_results.get('ai_confidence'), 90.0)

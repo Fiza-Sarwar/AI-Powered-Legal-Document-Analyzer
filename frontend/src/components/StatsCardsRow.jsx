@@ -1,40 +1,19 @@
 import React from 'react';
-import { ArrowUpRight, TrendingUp, AlertTriangle, ShieldCheck, FileText, Scale } from 'lucide-react';
+import { FileStack, FileText, AlertTriangle, ShieldCheck } from 'lucide-react';
 
 const StatsCardsRow = ({ stats }) => {
-  // Default metrics matching screenshot if stats prop is not provided or partial
   const metrics = [
     {
-      id: 'pages',
-      title: 'Pages Analyzed',
-      value: stats?.pages_count ?? 47,
-      badgeText: '+6 pages',
-      badgeType: 'positive',
-      icon: FileText,
+      id: 'documents', title: 'Total Documents Processed', value: stats?.total_documents ?? 0, icon: FileStack,
     },
     {
-      id: 'precedents',
-      title: 'Relevant Precedents',
-      value: stats?.precedents_count ?? 12,
-      badgeText: '+3 cases',
-      badgeType: 'neutral',
-      icon: Scale,
+      id: 'pages', title: 'Total Pages Analyzed', value: stats?.total_pages ?? 0, icon: FileText,
     },
     {
-      id: 'risks',
-      title: 'Identified Risks',
-      value: stats?.identified_risks_count ?? 5,
-      badgeText: '+2 this week',
-      badgeType: 'warning',
-      icon: AlertTriangle,
+      id: 'risks', title: 'High Risk Contracts', value: stats?.high_risk_contracts ?? 0, icon: AlertTriangle,
     },
     {
-      id: 'confidence',
-      title: 'AI Confidence',
-      value: `${stats?.ai_confidence ?? 92}%`,
-      badgeText: '+4%',
-      badgeType: 'positive',
-      icon: ShieldCheck,
+      id: 'compliance', title: 'Average Compliance Score', value: `${(stats?.average_compliance ?? 0).toFixed(1)}%`, icon: ShieldCheck,
     },
   ];
 
@@ -55,33 +34,6 @@ const StatsCardsRow = ({ stats }) => {
                 {item.value}
               </span>
 
-              {/* Badge Pills matching screenshot */}
-              {item.badgeType === 'positive' && (
-                <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-600 border border-emerald-200/60">
-                  <span className="w-3.5 h-3.5 rounded-full bg-emerald-500 text-white flex items-center justify-center text-[10px] font-bold">
-                    +
-                  </span>
-                  {item.badgeText}
-                </span>
-              )}
-
-              {item.badgeType === 'neutral' && (
-                <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-xs font-semibold bg-rose-50 text-rose-600 border border-rose-200/60">
-                  <span className="w-3.5 h-3.5 rounded-full bg-rose-500 text-white flex items-center justify-center text-[10px] font-bold">
-                    +
-                  </span>
-                  {item.badgeText}
-                </span>
-              )}
-
-              {item.badgeType === 'warning' && (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200/60">
-                  <span className="w-3.5 h-3.5 rounded-full bg-amber-500 text-white flex items-center justify-center text-[10px] font-bold">
-                    +
-                  </span>
-                  {item.badgeText}
-                </span>
-              )}
             </div>
           </div>
         );

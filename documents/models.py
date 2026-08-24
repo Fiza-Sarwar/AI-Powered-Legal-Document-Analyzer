@@ -54,6 +54,16 @@ class Document(models.Model):
         validators=[MinValueValidator(0.0), MaxValueValidator(100.0)],
         help_text="Calculated AI Risk Score (e.g., 2.3 out of 10 or percentage)"
     )
+    compliance_score = models.FloatField(
+        default=0.0,
+        validators=[MinValueValidator(0.0), MaxValueValidator(100.0)],
+        help_text="AI-calculated contract compliance percentage"
+    )
+    risk_tags = models.JSONField(
+        default=list,
+        blank=True,
+        help_text="Risk clauses or tags identified by the AI analysis"
+    )
     risk_zone = models.CharField(
         max_length=20,
         choices=RiskZone.choices,
